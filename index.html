@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Từ điển của sự Tử tế</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== DESIGN SYSTEM & VARIABLES ==================== */
+        :root {
+            /* Palette of Wabi-Sabi */
+            --bg-paper: #f7f6f1; /* Warm ivory washi paper */
+            --bg-sidebar: #fdfcf9; /* Slightly lighter off-white */
+            --bg-active: #f1efea; /* Soft wabi-sabi background shift */
+            
+            --text-ink: #31302e; /* Soft charcoal black */
+            --text-muted: #73706a; /* Muted gray with warm undertone */
+            --text-light: #a3a097; /* Soft gray for subtle UI elements */
+            
+            --border-delicate: #e6e4dc; /* Subtle border */
+            
+            --accent-matcha: #5a6e51; /* Dusty olive/matcha green */
+            --accent-clay: #8c7365; /* Muted clay */
+            
+            /* Typography */
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            
+            /* Spacing */
+            --space-xs: 6px;
+            --space-sm: 12px;
+            --space-md: 20px;
+            --space-lg: 32px;
+            --space-xl: 48px;
+            --space-2xl: 80px;
+            
+            /* Animations */
+            --transition-slow: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-soft: all 0.2s ease-out;
+        }
+
+        /* ==================== RESET & BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            line-height: 1.7;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: 360px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-delicate);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: var(--space-xl) var(--space-lg) var(--space-lg);
+        }
+
+        .sidebar-header h1 {
+            font-family: var(--font-serif);
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+            color: var(--text-ink);
+            margin-bottom: var(--space-lg);
+            font-style: italic;
+            line-height: 1.35;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 0 8px 24px;
+            border: none;
+            border-bottom: 1px solid var(--border-delicate);
+            font-size: 14px;
+            background: transparent;
+            font-family: var(--font-sans);
+            color: var(--text-ink);
+            transition: var(--transition-soft);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-bottom-color: var(--text-muted);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-light);
+            font-weight: 300;
+            font-style: italic;
+            font-family: var(--font-serif);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 var(--space-lg) var(--space-xl);
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-delicate) transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 3px;
+        }
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background-color: var(--border-delicate);
+            border-radius: 4px;
+        }
+
+        /* Chapter Styles */
+        .chapter {
+            margin-bottom: var(--space-md);
+        }
+
+        .chapter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            cursor: pointer;
+            border-bottom: 1px dashed transparent;
+            transition: var(--transition-soft);
+            color: var(--text-muted);
+            user-select: none;
+        }
+
+        .chapter-header:hover {
+            color: var(--text-ink);
+        }
+
+        .chapter-header i.fa-chevron-right {
+            font-size: 10px;
+            color: var(--text-light);
+            transition: transform 0.3s ease;
+        }
+
+        .chapter-header .chapter-title {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .chapter-header .chapter-count {
+            font-family: var(--font-serif);
+            font-style: italic;
+            color: var(--text-light);
+            font-size: 13px;
+            margin-left: 8px;
+        }
+
+        .situation-list {
+            list-style: none;
+            padding: var(--space-sm) 0 var(--space-md);
+            display: none;
+        }
+
+        .chapter.expanded .situation-list {
+            display: block;
+        }
+
+        .chapter.expanded .chapter-header i.fa-chevron-right {
+            transform: rotate(90deg);
+        }
+        
+        .chapter.expanded .chapter-header {
+            color: var(--text-ink);
+            border-bottom-color: var(--border-delicate);
+            margin-bottom: 6px;
+        }
+
+        .situation-item {
+            padding: 10px 14px;
+            margin-bottom: 2px;
+            font-size: 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: var(--transition-soft);
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .situation-item:hover {
+            background-color: rgba(241, 239, 234, 0.4);
+            color: var(--text-ink);
+        }
+
+        .situation-item.active {
+            background-color: var(--bg-active);
+            color: var(--text-ink);
+        }
+
+        .situation-item .item-id {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 12px;
+            color: var(--text-light);
+            min-width: 24px;
+        }
+
+        .situation-item.active .item-id {
+            color: var(--accent-clay);
+        }
+        
+        .situation-item .item-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content {
+            flex: 1;
+            height: 100vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .welcome-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: var(--space-xl);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .welcome-message .haiku-line {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 22px;
+            margin-bottom: 12px;
+            font-weight: 400;
+            color: var(--text-ink);
+            opacity: 0.75;
+        }
+        
+        .welcome-message .welcome-instruction {
+            font-size: 13px;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-light);
+            margin-top: var(--space-xl);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .welcome-message .welcome-instruction::before,
+        .welcome-message .welcome-instruction::after {
+            content: "";
+            display: block;
+            width: 40px;
+            height: 1px;
+            background-color: var(--border-delicate);
+        }
+
+        .detail-container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: var(--space-2xl) var(--space-xl);
+            animation: softAppear 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes softAppear {
+            from { opacity: 0; transform: translateY(12px); filter: blur(3px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .detail-header {
+            margin-bottom: var(--space-xl);
+            text-align: center;
+        }
+
+        .detail-badge {
+            display: inline-block;
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: var(--space-md);
+            padding-bottom: 8px;
+            position: relative;
+        }
+        
+        .detail-badge::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 1px;
+            background-color: var(--accent-clay);
+            opacity: 0.5;
+        }
+
+        .detail-situation {
+            font-family: var(--font-serif);
+            font-size: 32px;
+            font-weight: 400;
+            line-height: 1.5;
+            color: var(--text-ink);
+            font-style: italic;
+            quotes: "“" "”" "‘" "’";
+            position: relative;
+            padding: 0 var(--space-md);
+        }
+        
+        .detail-situation::before {
+            content: open-quote;
+            color: var(--border-delicate);
+            font-size: 2.5em;
+            position: absolute;
+            left: -15px;
+            top: -15px;
+            line-height: 1;
+            font-family: var(--font-serif);
+        }
+        
+        .detail-situation::after {
+            content: close-quote;
+            color: var(--border-delicate);
+            font-size: 2.5em;
+            position: absolute;
+            bottom: -35px;
+            right: -5px;
+            line-height: 1;
+            font-family: var(--font-serif);
+        }
+
+        .detail-meta-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-2xl);
+            margin: var(--space-2xl) 0 var(--space-xl);
+            position: relative;
+        }
+        
+        .detail-meta-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            height: 30px;
+            width: 1px;
+            background-color: var(--border-delicate);
+        }
+
+        .meta-item {
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .meta-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .meta-value {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-style: italic;
+            color: var(--text-ink);
+        }
+
+        .meta-value.probability-highlight {
+            color: var(--accent-matcha);
+        }
+        
+        .meta-value.emotion-highlight {
+            color: var(--accent-clay);
+        }
+
+        .response-container {
+            position: relative;
+            margin-top: var(--space-xl);
+            padding-top: var(--space-xl);
+            text-align: center;
+        }
+        
+        .response-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 1px;
+            background-color: var(--border-delicate);
+        }
+
+        .response-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-light);
+            margin-bottom: var(--space-md);
+            display: block;
+        }
+
+        .response-text {
+            font-family: var(--font-sans);
+            font-size: 20px;
+            line-height: 1.8;
+            color: var(--text-ink);
+            font-weight: 300;
+            text-align: left;
+            margin: 0 auto var(--space-lg);
+            max-width: 600px;
+            background-color: var(--bg-active);
+            padding: var(--space-lg) var(--space-xl);
+            border-radius: 4px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            margin-top: var(--space-lg);
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--border-delicate);
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition-soft);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-sans);
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--text-muted);
+            color: var(--text-ink);
+            background-color: var(--bg-paper);
+        }
+
+        .copy-btn i {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .copy-btn.copied {
+            border-color: var(--accent-matcha);
+            color: var(--accent-matcha);
+            background-color: rgba(90, 110, 81, 0.04);
+        }
+
+        .no-results {
+            padding: var(--space-lg) 0;
+            text-align: center;
+            color: var(--text-light);
+            font-family: var(--font-serif);
+            font-style: italic;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow: auto;
+                height: auto;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 45vh;
+                border-right: none;
+                border-bottom: 1px solid var(--border-delicate);
+            }
+            .sidebar-header {
+                padding: var(--space-lg) var(--space-lg) var(--space-md);
+            }
+            .main-content {
+                height: auto;
+                min-height: 55vh;
+            }
+            .detail-container {
+                padding: var(--space-xl) var(--space-md);
+            }
+            .detail-situation {
+                font-size: 24px;
+                padding: 0 10px;
+            }
+            .detail-situation::before { left: 0; top: -10px; font-size: 2em; }
+            .detail-situation::after { right: 10px; bottom: -20px; font-size: 2em; }
+            
+            .detail-meta-wrapper {
+                gap: var(--space-lg);
+            }
+            
+            .response-text {
+                font-size: 18px;
+                padding: var(--space-md);
+                text-align: justify;
+            }
+        }
+        
+        /* Focus state for accessibility */
+        :focus-visible {
+            outline: 1px solid var(--text-muted);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <h1>Từ điển<br>của sự Tử tế</h1>
+        <div class="search-box">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Tìm kiếm tình huống, sự kiện..." autocomplete="off">
+        </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+        <!-- Chapters dynamically injected via JS -->
+    </nav>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content" id="mainContent">
+    <div class="welcome-message" id="welcomeMessage">
+        <div class="haiku-line">Lời nói nhành hoa nở</div>
+        <div class="haiku-line">Gió thu thoảng dịu dàng</div>
+        <div class="haiku-line">Tâm tịnh giữa nhân gian</div>
+        <div class="welcome-instruction">Lựa chọn một tình huống</div>
+    </div>
+    <article class="detail-container" id="detailContainer" style="display: none;">
+        <!-- Detail content dynamically injected via JS -->
+    </article>
+</main>
+
+<script>
+    // ==================== DỮ LIỆU TÌNH HUỐNG ====================
+    const situations = [
+        { id: 1, chapter: "Chương 1: Tiếp nhận Chỉ trích", situation: "Đồng nghiệp nói: \"Bài thuyết trình của cậu hôm nay dở tệ.\"", emotion: "Phòng thủ", probability: "70%", response: "Cảm ơn cậu đã thẳng thắn. Cậu thấy phần nào lan man hoặc khó hiểu nhất? Mình muốn chỉnh sửa cụ thể hơn." },
+        { id: 2, chapter: "Chương 1: Tiếp nhận Chỉ trích", situation: "Sếp nói: \"Tiến độ này không ổn chút nào.\"", emotion: "Lo âu", probability: "95%", response: "Em xin lỗi vì để anh/chị phải nhắc. Em đang vướng ở [Vấn đề cụ thể]. Ngay chiều nay em sẽ gửi timeline điều chỉnh." },
+        { id: 3, chapter: "Chương 1: Tiếp nhận Chỉ trích", situation: "Người yêu: \"Anh/Em chẳng bao giờ chịu lắng nghe.\"", emotion: "Tức giận/Tủi thân", probability: "90%", response: "Anh/Em xin lỗi vì khiến em cảm thấy vậy. Anh/Em im lặng bây giờ để nghe em nói hết đây." },
+        { id: 4, chapter: "Chương 1: Tiếp nhận Chỉ trích", situation: "Khách hàng: \"Giá bên anh cao hơn 20%.\"", emotion: "Phản bác", probability: "80%", response: "Vâng, tôi hiểu mức giá là quan trọng. Nếu xét về [Bảo hành/Hậu mãi], phần chênh lệch đó đảm bảo sản phẩm bền hơn 3 năm." },
+        { id: 5, chapter: "Chương 1: Tiếp nhận Chỉ trích", situation: "Bạn chê món ăn: \"Mặn quá.\"", emotion: "Tổn thương", probability: "75%", response: "Chết thật, tay mình hôm nay nặng muối rồi. Có cần gọi thêm cơm trắng hay pha ấm trà đỡ mặn nhé?" },
+        { id: 6, chapter: "Chương 2: Từ chối & Ranh giới", situation: "Sếp yêu cầu làm thêm tối thứ 7", emotion: "Muốn hét KHÔNG", probability: "85%", response: "Em có lịch cá nhân không dời được tối thứ 7. Em có thể dậy sớm 6h Chủ nhật làm bù để kịp deadline không ạ?" },
+        { id: 7, chapter: "Chương 2: Từ chối & Ranh giới", situation: "Bạn nhờ vay tiền khi mình đang kẹt", emotion: "Từ chối thẳng", probability: "65%", response: "Ngại quá, tài chính tháng này của tớ cũng hơi eo hẹp. Cậu thử hỏi bên [Người khác] xem, hoặc tớ giới thiệu mối làm thêm." },
+        { id: 8, chapter: "Chương 2: Từ chối & Ranh giới", situation: "Bị mời rượu/bia khi không uống được", emotion: "Từ chối dứt khoát", probability: "80%", response: "Bác sĩ dặn em dùng thuốc kỵ rượu rồi ạ. Em xin phép uống trà và rót mời các anh cho trọn tình cảm." },
+        { id: 9, chapter: "Chương 2: Từ chối & Ranh giới", situation: "Đồng nghiệp đùn đẩy việc khó", emotion: "Việc của cậu cơ mà?", probability: "60%", response: "Phần chính vẫn phải do cậu quyết định vì cậu là chủ trì. Tớ có thể ngồi nghe cậu brainstorm ý tưởng trong 15 phút." },
+        { id: 10, chapter: "Chương 2: Từ chối & Ranh giới", situation: "Bị hỏi về chuyện lương thưởng", emotion: "Phòng thủ/Bối rối", probability: "50%", response: "Vẫn đủ sống và thi thoảng dám gọi thêm topping trà sữa nhé!" },
+        { id: 11, chapter: "Chương 3: Người lạ & Người trên", situation: "Gặp sếp trong thang máy (30s)", emotion: "Không gây khó chịu", probability: "60%", response: "Em thấy dự án [Tên dự án] có vẻ đang chạy suôn sẻ ạ. Không khí team phấn khích lắm." },
+        { id: 12, chapter: "Chương 3: Người lạ & Người trên", situation: "Lần đầu gặp bố mẹ người yêu", emotion: "Tạo ấn tượng ngoan", probability: "75%", response: "Cháu nghe [Tên ny] kể bác có vườn lan đẹp lắm. Sáng sớm tưới cây ở đây chắc mát lắm ạ?" },
+        { id: 13, chapter: "Chương 3: Người lạ & Người trên", situation: "Đi muộn 15 phút vì tắc đường", emotion: "Tránh bị đánh giá", probability: "85%", response: "Em thật sự xin lỗi vì đến muộn. Đường [Địa điểm] đang phong tỏa. Em đã gửi mail slide, mọi người cứ bắt đầu ạ." },
+        { id: 14, chapter: "Chương 3: Người lạ & Người trên", situation: "Nhắc người lạ vứt rác đúng chỗ", emotion: "Thay đổi hành vi", probability: "80%", response: "Anh/Chị ơi, chắc lúc nãy anh chị không để ý thùng rác đằng kia. Để em cầm giúp cho ạ." },
+        { id: 15, chapter: "Chương 3: Người lạ & Người trên", situation: "Gọi điện nhầm số", emotion: "Tránh bị chửi", probability: "99%", response: "Ôi cháu xin lỗi bác vì gọi nhầm ạ. Chúc bác buổi chiều vui vẻ!" },
+        { id: 16, chapter: "Chương 4: Khen không Nịnh", situation: "Đồng nghiệp mặc áo mới", emotion: "70 (nguy cơ lộ)", probability: "70%", response: "Cái cổ áo này hợp với kiểu tóc hôm nay của cậu thật đấy." },
+        { id: 17, chapter: "Chương 4: Khen không Nịnh", situation: "Khen báo cáo của cấp dưới", emotion: "30 (nếu họ làm tốt)", probability: "80%", response: "Phần phân tích dữ liệu ở trang 5 cậu làm rất trực quan. Đây là điểm sáng." },
+        { id: 18, chapter: "Chương 4: Khen không Nịnh", situation: "Khen con của sếp", emotion: "95 (nguy cơ nịnh)", probability: "60%", response: "Cháu nó lanh lợi quá, đúng là gen của sếp." },
+        { id: 19, chapter: "Chương 4: Khen không Nịnh", situation: "Khen người lạ trên mạng xã hội", emotion: "50 (tùy ngữ cảnh)", probability: "80%", response: "Nhìn ảnh này làm mình nhớ những ngày mưa ở Đà Lạt quá." },
+        { id: 20, chapter: "Chương 4: Khen không Nịnh", situation: "Khen người già còn minh mẫn", emotion: "10 (luôn an toàn)", probability: "90%", response: "Bác nhớ tỉ mỉ thế này thì tụi cháu còn phải học nhiều." },
+        { id: 21, chapter: "Chương 5: Hội họp & Thuyết trình", situation: "Bị hỏi câu hỏi hóc búa chưa có đáp án", emotion: "Hoảng loạn/Lấp liếm", probability: "80%", response: "Đó là một câu hỏi rất đúng trọng tâm. Để không làm mất thời gian hội nghị, cho phép em ghi nhận lại và trả lời chi tiết qua email sau buổi họp." },
+        { id: 22, chapter: "Chương 5: Hội họp & Thuyết trình", situation: "Ý tưởng của bạn bị phản đối kịch liệt", emotion: "Tự ái/Bảo vệ", probability: "60%", response: "Em xin cảm ơn góc nhìn của anh. Để chắc chắn hơn, chúng ta có thể thử test A/B trong 1 tuần trước khi quyết định không ạ?" },
+        { id: 23, chapter: "Chương 5: Hội họp & Thuyết trình", situation: "Phát hiện sếp nói sai số liệu quan trọng", emotion: "Băn khoăn/Im lặng", probability: "65%", response: "Dạ em có một thông tin bổ sung ạ. Số liệu ở báo cáo mới nhất của Vụ Kế hoạch đang là [Số mới]." },
+        { id: 24, chapter: "Chương 5: Hội họp & Thuyết trình", situation: "Bạn bị réo phát biểu khi đang lơ đãng", emotion: "Tim đập nhanh", probability: "85%", response: "Cảm ơn vì đã cho tôi thêm vài giây. Tôi muốn nghe thêm một ý kiến nữa trước khi tổng hợp quan điểm của mình." },
+        { id: 25, chapter: "Chương 5: Hội họp & Thuyết trình", situation: "Thành viên nhóm tranh luận gay gắt", emotion: "Ức chế/Can thiệp", probability: "75%", response: "Tôi thấy cả hai bạn đều muốn dự án tốt lên. Chúng ta dừng ở đây 5 phút uống nước, sau đó chỉ tập trung vào dữ liệu file Excel nhé." },
+        { id: 26, chapter: "Chương 6: Gia đình & Họ hàng", situation: "Mẹ hỏi: \"Bao giờ mày lấy vợ/chồng?\"", emotion: "Bực bội/Đánh trống lảng", probability: "70%", response: "Con đang cố gắng kiếm thật nhiều tiền để lấy được người như ý mẹ đây ạ." },
+        { id: 27, chapter: "Chương 6: Gia đình & Họ hàng", situation: "Họ hàng so sánh lương với 'con nhà người ta'", emotion: "Tổn thương/Tự ti", probability: "55%", response: "Dạ vâng, bạn ấy giỏi thật bác nhỉ. Cháu cũng đang học hỏi để năm sau bằng bạn ấy ạ." },
+        { id: 28, chapter: "Chương 6: Gia đình & Họ hàng", situation: "Bố mẹ cãi nhau và lôi bạn làm trọng tài", emotion: "Bất lực/Không chọn phe", probability: "80%", response: "Con thương cả hai người. Con đi pha cốc nước cam cho bố mẹ nguôi giận đã rồi mình nói chuyện sau ạ." },
+        { id: 29, chapter: "Chương 6: Gia đình & Họ hàng", situation: "Vợ/Chồng nấu ăn thất bại nhưng đang rất vui", emotion: "Giả vờ ngon", probability: "60%", response: "Món này lạ miệng thật đấy! Hình như em cho thêm [Gia vị] phải không? Ngon và ấm bụng!" },
+        { id: 30, chapter: "Chương 6: Gia đình & Họ hàng", situation: "Con cái học bài sao nhãng", emotion: "Bực mình/Quát tháo", probability: "50%", response: "Mẹ thấy con đang hơi chán môn này. Để mẹ ngồi xuống đây làm cùng con 2 bài đầu nhé." },
+        { id: 31, chapter: "Chương 7: Bạn bè & Xã giao", situation: "Bạn rủ đi chơi khi bạn cực kỳ mệt", emotion: "Muốn nằm nhà", probability: "80%", response: "Hôm nay tớ phải làm 'cái loa' cho cái giường mất rồi. Cho tớ nợ nhé, cuối tuần tớ mời cà phê bù." },
+        { id: 32, chapter: "Chương 7: Bạn bè & Xã giao", situation: "Bạn than thở chuyện buồn lần thứ 100", emotion: "Chán ngán", probability: "45%", response: "Nghe cậu kể mình cũng thấy buồn lây. Cậu có muốn thử cách giải quyết khác không, hay chỉ cần tớ ở đây nghe?" },
+        { id: 33, chapter: "Chương 7: Bạn bè & Xã giao", situation: "Phát hiện bạn nói dối vô hại về điều nhỏ", emotion: "Phanh phui hay không?", probability: "30%", response: "Ừ, chuyện cũng hay đấy. Mà này, tớ nghe nói hình như có phiên bản khác là [Sự thật nhẹ nhàng]." },
+        { id: 34, chapter: "Chương 7: Bạn bè & Xã giao", situation: "Bạn tỏ tình nhưng bạn chỉ coi là bạn", emotion: "Khó xử/Mất bạn", probability: "70%", response: "Tớ thực sự trân trọng cậu và tình bạn này. Nên tớ không dám nói gì làm cậu hy vọng vì sợ mất cậu." },
+        { id: 35, chapter: "Chương 7: Bạn bè & Xã giao", situation: "Bạn lỡ miệng tiết lộ bí mật của bạn", emotion: "Cay cú", probability: "60%", response: "Tớ biết cậu không cố ý. Nhưng lần sau chuyện tế nhị thế này tớ sẽ thì thầm nhỏ hơn để cậu khó kể lại nhé." },
+        { id: 36, chapter: "Chương 8: Dịch vụ & Công cộng", situation: "Nhân viên phục vụ làm đổ nước vào bạn", emotion: "Tức điên lên", probability: "70%", response: "Không sao. Chắc hôm nay quán đông quá nên bạn luống cuống. Cho mình xin ít khăn giấy khô." },
+        { id: 37, chapter: "Chương 8: Dịch vụ & Công cộng", situation: "Bác sĩ khám nhanh như gió, muốn hỏi thêm", emotion: "Ngại ngùng", probability: "85%", response: "Bác sĩ ơi, cháu có thêm câu hỏi nhỏ ạ. Cháu sợ về nhà thắc mắc không biết hỏi ai." },
+        { id: 38, chapter: "Chương 8: Dịch vụ & Công cộng", situation: "Người xếp hàng sau đứng sát rạt lưng", emotion: "Khó chịu", probability: "65%", response: "Anh/chị ơi, anh chị đứng sát quá em sợ quay lại lỡ va vào anh chị thì ngại." },
+        { id: 39, chapter: "Chương 8: Dịch vụ & Công cộng", situation: "Đứa trẻ bên cạnh la hét inh ỏi", emotion: "Đau đầu/Nhìn phụ huynh", probability: "50%", response: "(Nói với đứa trẻ) Cháu ơi, trong này mọi người làm việc yên lặng. Cháu muốn nhìn ra cửa sổ đếm xe với cô không?" },
+        { id: 40, chapter: "Chương 8: Dịch vụ & Công cộng", situation: "Thang máy quá tải nhưng bạn vào trước", emotion: "Hy sinh/Vào sau", probability: "90%", response: "Thôi em/cháu ở tầng thấp, em ra cho bác đi trước ạ." },
+        { id: 41, chapter: "Chương 9: Online & Mạng xã hội", situation: "Bị người lạ công kích cá nhân trong bình luận", emotion: "Tức máu", probability: "40%", response: "Cảm ơn góc nhìn của bạn. Chắc chúng ta quan điểm sống khác nhau. Chúc bạn buổi tối vui vẻ." },
+        { id: 42, chapter: "Chương 9: Online & Mạng xã hội", situation: "Bạn đăng ảnh khoe thành tích không ai like", emotion: "Tủi thân/Ảo tưởng", probability: "100%", response: "(Tự bình luận) Cảm ơn những ai đã âm thầm ủng hộ mình nha. #BiếtƠn" },
+        { id: 43, chapter: "Chương 9: Online & Mạng xã hội", situation: "Đọc được tin nhắn nhóm nói xấu sau lưng", emotion: "Tổn thương", probability: "75%", response: "Tôi vừa vô tình đọc được đoạn chat này. Có lẽ tôi nên rời nhóm để mọi người thoải mái trao đổi. Chúc vui vẻ." },
+        { id: 44, chapter: "Chương 9: Online & Mạng xã hội", situation: "Đang họp Zoom thì con chạy vào khóc", emotion: "Ngượng ngùng", probability: "95%", response: "Xin lỗi cả nhà, sự cố kỹ thuật từ 'phiên bản mini' của em một lát." },
+        { id: 45, chapter: "Chương 9: Online & Mạng xã hội", situation: "Nhận email cấp trên với giọng 'cộc'", emotion: "Ức chế/Nghĩ bị ghét", probability: "60%", response: "Em đã nhận được mail của anh. Em sẽ cập nhật nội dung và phản hồi trước 5h chiều ạ." },
+        { id: 46, chapter: "Chương 10: Tế nhị & Khó nói", situation: "Ai đó có mùi cơ thể ngồi cạnh", emotion: "Chịu đựng/Nín thở", probability: "30%", response: "Phòng này hôm nay hơi bí nhỉ. Để mình mở hé cái cửa sổ cho thoáng." },
+        { id: 47, chapter: "Chương 10: Tế nhị & Khó nói", situation: "Bạn có miếng rau dính vào răng", emotion: "Giúp đỡ/Ngại chỉ trỏ", probability: "70%", response: "Ê, cậu cười xinh lắm nhưng để tớ làm 'trợ lý nha khoa' một giây nhé." },
+        { id: 48, chapter: "Chương 10: Tế nhị & Khó nói", situation: "Đồng nghiệp khóc trong nhà vệ sinh", emotion: "Lờ đi", probability: "75%", response: "(Nhắn tin) Tôi để tạm hộp khăn giấy ở bồn rửa mặt. Nếu cần cốc trà sữa, tôi ở bàn số 4." },
+        { id: 49, chapter: "Chương 10: Tế nhị & Khó nói", situation: "Người thân bệnh nan y hỏi 'Có nặng không?'", emotion: "Đau đớn/Nói dối", probability: "50%", response: "Bác sĩ nói bây giờ quan trọng nhất là tinh thần. Mình cùng nhau chiến đấu với nó." },
+        { id: 50, chapter: "Chương 10: Tế nhị & Khó nói", situation: "Bị người lạ hỏi 'Cháu có yêu Đảng không?'", emotion: "Cảnh giác/Chính trị", probability: "50%", response: "Cháu yêu hòa bình và sự phát triển của đất nước mình ạ." },
+        { id: 51, chapter: "Chương 11: Công việc & Văn phòng", situation: "Đồng nghiệp mượn đồ không trả", emotion: "Ngại đòi", probability: "70%", response: "Cậu ơi, mai mình có việc cần đến cái [Tên đồ]. Tối nay cậu dùng xong chưa cho mình xin lại nhé?" },
+        { id: 52, chapter: "Chương 11: Công việc & Văn phòng", situation: "Thông báo tin giảm biên chế cho cấp dưới", emotion: "Áp lực/Tránh né", probability: "80%", response: "Đây là cuộc trò chuyện khó khăn nhất tuần này. Tôi sẽ dành 30 phút giải thích rõ quyền lợi của bạn." },
+        { id: 53, chapter: "Chương 11: Công việc & Văn phòng", situation: "Đến muộn trong buổi phỏng vấn", emotion: "Xấu hổ/Mất cơ hội", probability: "90%", response: "Em thành thật xin lỗi vì sự thiếu chuyên nghiệp này. Nếu được cho cơ hội, em sẽ chứng minh năng lực." },
+        { id: 54, chapter: "Chương 11: Công việc & Văn phòng", situation: "Đồng nghiệp nói xấu sếp, hỏi ý kiến", emotion: "Sợ liên lụy", probability: "40%", response: "Mỗi người có cách làm việc khác nhau. Tôi đang tập trung vào deadline của mình cậu ạ." },
+        { id: 55, chapter: "Chương 11: Công việc & Văn phòng", situation: "Khách hàng thất hứa thanh toán lần 3", emotion: "Ức chế/Đòi nợ", probability: "75%", response: "Anh/Chị ơi, bên em sắp chốt sổ quý. Nếu gặp khó khăn về khoản thanh toán cứ báo em để em điều chỉnh kế hoạch ạ." },
+        { id: 56, chapter: "Chương 12: Bất ngờ & Khẩn cấp", situation: "Va quẹt xe nhẹ với người lạ", emotion: "Hoảng sợ/Cáu gắt", probability: "85%", response: "Anh/Chị có bị làm sao không ạ? Người ổn là mừng rồi. Xe để mình từ từ thương lượng." },
+        { id: 57, chapter: "Chương 12: Bất ngờ & Khẩn cấp", situation: "Đi đường bị công an kiểm tra giấy tờ", emotion: "Tim đập chân run", probability: "95%", response: "Cháu chào các đồng chí ạ. Cháu có đầy đủ giấy tờ đây ạ. Các đồng chí vất vả quá!" },
+        { id: 58, chapter: "Chương 12: Bất ngờ & Khẩn cấp", situation: "Đi lạc ở nơi xa lạ, không có 4G", emotion: "Hoảng loạn", probability: "70%", response: "Cô/Bác ơi, cháu từ xa đến bị lạc. Cô bác cho cháu hỏi đường ra bến xe buýt gần nhất với ạ?" },
+        { id: 59, chapter: "Chương 12: Bất ngờ & Khẩn cấp", situation: "Chứng kiến vụ cãi vã sắp đánh nhau", emotion: "Nhiều chuyện hay can?", probability: "30%", response: "(Gọi to) Công an phường tới kìa mọi người ơi! (Lùi ra xa và gọi 113)" },
+        { id: 60, chapter: "Chương 12: Bất ngờ & Khẩn cấp", situation: "Quên ví khi đi ăn sáng với bạn", emotion: "Quê độ/Xấu hổ", probability: "80%", response: "Chết, tớ để quên ví ở nhà rồi. Cho tớ 'cắm' bữa sáng nay, trưa tớ chuyển khoản trả luôn nhé?" },
+        { id: 61, chapter: "Chương 13: Nói lời Chia buồn", situation: "Nghe tin bạn cùng lớp cũ qua đời", emotion: "Sốc/Ngại gọi", probability: "85%", response: "(Nhắn tin) Mình là [Tên]. Mình vừa nghe tin mà bàng hoàng. Xin gửi lời chia buồn sâu sắc nhất." },
+        { id: 62, chapter: "Chương 13: Nói lời Chia buồn", situation: "Bạn sảy thai hoặc mất người thân", emotion: "Đau lòng/Im lặng", probability: "90%", response: "Mình ở đây. Mình không biết nói gì ngoài việc mình ở ngay đây. Khi nào cần khóc hay yên lặng, cứ gọi mình." },
+        { id: 63, chapter: "Chương 13: Nói lời Chia buồn", situation: "Người quen đăng ảnh buồn thảm lên Facebook", emotion: "Thương hại/Hỏi han", probability: "60%", response: "Ôm cậu một cái ảo thật chặt." },
+        { id: 64, chapter: "Chương 14: Khi bạn là Người có lỗi", situation: "Làm mất hamster của bạn đang gửi nuôi", emotion: "Ân hận/Chối tội", probability: "75%", response: "Tớ biết xin lỗi rất vô nghĩa. Tớ sẽ tìm mua bé khác, nhưng hiểu tình cảm không thể thay thế. Cho tớ trả góp lời xin lỗi nhé." },
+        { id: 65, chapter: "Chương 14: Khi bạn là Người có lỗi", situation: "Chậm deadline làm ảnh hưởng cả team", emotion: "Nhận lỗi/Đổ thừa", probability: "95%", response: "Lỗi này hoàn toàn do mình chủ quan. Tối nay mình thức xuyên đêm làm bù. Cả nhà cứ mắng mình thoải mái đi." },
+        { id: 66, chapter: "Chương 14: Khi bạn là Người có lỗi", situation: "Nhắn nhầm tin 'chửi sếp' vào group có sếp", emotion: "Tim ngừng đập", probability: "70%", response: "(Ngay lập tức) Sếp và mọi người ơi, em vừa bị hack tài khoản. Ai nhận được tin nhắn lạ bỏ qua và báo em với ạ!" },
+        { id: 67, chapter: "Chương 15: Trẻ em & Giáo dục", situation: "Con hỏi: 'Sao bố mẹ hay cãi nhau?'", emotion: "Chột dạ/Lảng tránh", probability: "80%", response: "Đôi khi người lớn bất đồng như lúc con và bạn tranh ô tô. Nhưng bố mẹ yêu con và cuối cùng vẫn làm lành." },
+        { id: 68, chapter: "Chương 15: Trẻ em & Giáo dục", situation: "Con vẽ bậy lên tường mới sơn", emotion: "Tức sôi máu", probability: "60%", response: "Ồ, bức tranh 'Gia đình đi chơi' hả? Đẹp đấy nhưng nhầm chỗ rồi. Để mẹ đưa giấy trắng, con vẽ lại đẹp hơn rồi treo lên tủ lạnh." },
+        { id: 69, chapter: "Chương 15: Trẻ em & Giáo dục", situation: "Con thi trượt, thất vọng về bản thân", emotion: "An ủi/So sánh", probability: "75%", response: "Mẹ thấy con buồn là biết con có ý chí. Ăn bánh đi, rồi mình cùng xem bài sai ở đâu, mai mốt gỡ lại." },
+        { id: 70, chapter: "Chương 16: Từ chối Khéo & Đàm phán", situation: "Bị ép mua bảo hiểm qua điện thoại", emotion: "Phiền phức", probability: "90%", response: "Cảm ơn thông tin. Hiện tại tôi đã có đủ danh mục bảo vệ. Khi nào cần mở rộng, tôi sẽ chủ động gọi công ty em." },
+        { id: 71, chapter: "Chương 16: Từ chối Khéo & Đàm phán", situation: "Đối tác ép giá thầu quá thấp", emotion: "Phẫn nộ/Chấp nhận lỗ", probability: "70%", response: "Với mức giá này, chúng tôi chỉ có thể cắt giảm [Dịch vụ A] hoặc [Bảo hành B]. Anh/chị có đồng ý không?" },
+        { id: 72, chapter: "Chương 16: Từ chối Khéo & Đàm phán", situation: "Người yêu muốn công khai ảnh tình cảm", emotion: "Ngại ngùng/Sợ mất lòng", probability: "65%", response: "Em muốn giữ khoảnh khắc này cho riêng mình trước. Khi nào đẹp đôi hơn mình 'thả bom' một thể." },
+        { id: 73, chapter: "Chương 17: Văn hóa Công sở", situation: "Đồng nghiệp ăn món nặng mùi trong phòng lạnh", emotion: "Khó chịu/Nhăn mặt", probability: "55%", response: "Đồ ăn thơm quá! Nhưng mùi này bay hơi lâu. Hay cậu ra pantry vừa ăn vừa hóng gió cho ngon miệng?" },
+        { id: 74, chapter: "Chương 17: Văn hóa Công sở", situation: "Sếp mời cả team đi ăn nhưng bạn có hẹn", emotion: "Áp lực đồng nghiệp", probability: "75%", response: "Tiếc quá, em có lịch khám bệnh từ tuần trước. Cả nhà ăn vui nhé, chụp ảnh gửi group cho em ké với." },
+        { id: 75, chapter: "Chương 17: Văn hóa Công sở", situation: "Thấy đồng nghiệp bị tẩy chay tập thể", emotion: "Sợ liên lụy/Chính nghĩa", probability: "60%", response: "(Nhắn riêng) Tôi thấy chuyện đang diễn ra. Tôi không đủ sức thay đổi nhưng nếu cần người ăn trưa cùng, tôi sẵn sàng." },
+        { id: 76, chapter: "Chương 18: Giao tiếp Gen Z", situation: "Nhận email viết hoa toàn bộ từ người lớn", emotion: "Dễ nổi khùng", probability: "70%", response: "Dạ cháu đã nhận được thông tin ạ." },
+        { id: 77, chapter: "Chương 18: Giao tiếp Gen Z", situation: "Chú bác nhắn tin dùng sai 'k' và 'c'", emotion: "Dị ứng chính tả", probability: "100%", response: "Dạ vâng ạ." },
+        { id: 78, chapter: "Chương 18: Giao tiếp Gen Z", situation: "Giải thích nghề 'Content Creator' cho ông bà", emotion: "Khó giải thích", probability: "85%", response: "Dạ con làm phim quảng cáo nhỏ trên mạng ạ." },
+        { id: 79, chapter: "Chương 19: Tự vệ Tâm lý", situation: "Bị đổ lỗi cho việc không phải mình làm", emotion: "Ức chế/Bực mình", probability: "85%", response: "Tôi xin làm rõ để tránh hiểu lầm. Theo email ngày [Ngày], nhiệm vụ này đã bàn giao cho [Bên khác]." },
+        { id: 80, chapter: "Chương 19: Tự vệ Tâm lý", situation: "Ai đó khoe khoang quá lố làm bạn khó chịu", emotion: "So sánh/Khinh bỉ", probability: "70%", response: "Chúc mừng bạn nhé. Mình ngưỡng mộ sự cố gắng của bạn đấy." },
+        { id: 81, chapter: "Chương 19: Tự vệ Tâm lý", situation: "Bị hỏi dồn về chuyện riêng tư (Sao chưa có con?)", emotion: "Khó chịu/Xù lông", probability: "50%", response: "(Cười nhẹ) Dạ đây là chủ đề nhạy cảm của cháu. Mình nói chuyện khác vui hơn đi ạ." },
+        { id: 82, chapter: "Chương 20: Lãnh đạo & Quản lý", situation: "Cần phê bình nhân viên không muốn họ nghỉ", emotion: "Khó xử/Nặng lời", probability: "75%", response: "[Tên], tôi có phản hồi về hiệu suất. Tôi đánh giá cao nhiệt tình của bạn. Nhưng kết quả khâu [A] đang là điểm nghẽn. Cùng tìm cách tháo gỡ nhé." },
+        { id: 83, chapter: "Chương 20: Lãnh đạo & Quản lý", situation: "Nhân viên xin nghỉ đúng ngày cao điểm", emotion: "Ức chế/Ép ở lại", probability: "80%", response: "Tôi hiểu mong muốn của em. Nhưng thứ Hai là trận đánh lớn. Nếu em hỗ trợ hết sáng thứ Hai, chiều tôi duyệt nghỉ bù 2 ngày?" },
+        { id: 84, chapter: "Chương 20: Lãnh đạo & Quản lý", situation: "Được cấp dưới khen 'Sếp đẹp trai/xinh gái quá'", emotion: "Ngại/Nghi nịnh", probability: "60%", response: "Cảm ơn em. Giờ thì tập trung vào slide báo cáo nào." },
+        { id: 85, chapter: "Chương 21: Triết lý sống Tử tế", situation: "Tài xế Grab hủy chuyến lúc trời mưa", emotion: "Giận run/Đánh giá 1 sao", probability: "70%", response: "(Nhắn) Trời mưa to, em hủy chuyến cũng được, miễn anh chạy xe an toàn. Em tìm chuyến khác." },
+        { id: 86, chapter: "Chương 21: Triết lý sống Tử tế", situation: "Thấy shipper ngã xe, đồ ăn đổ hết", emotion: "Xót của/Đòi bồi thường", probability: "95%", response: "(Chạy lại) Anh có sao không? Xe hỏng nặng không? Đồ ăn để em gọi lại đơn khác." },
+        { id: 87, chapter: "Chương 21: Triết lý sống Tử tế", situation: "Bị ăn cắp ví ở chợ", emotion: "Hoảng loạn/Tức tối", probability: "60%", response: "(Hít thở) Của đi thay người. Bình tĩnh gọi khóa thẻ ngân hàng trước đã." },
+        { id: 88, chapter: "Chương 22: Tình yêu & Hẹn hò", situation: "Đối phương hủy hẹn phút chót lý do 'đau bụng'", emotion: "Hụt hẫng/Nghi ngờ", probability: "75%", response: "Không sao đâu. Bạn ở nhà nghỉ ngơi uống nước ấm nhé. Khi nào khỏe mình gặp lại." },
+        { id: 89, chapter: "Chương 22: Tình yêu & Hẹn hò", situation: "Người yêu cũ nhắn tin lúc nửa đêm", emotion: "Rung động/Hoài niệm", probability: "40%", response: "Chúc anh/chị ngủ ngon." },
+        { id: 90, chapter: "Chương 22: Tình yêu & Hẹn hò", situation: "Phát hiện người yêu 'thả thính' người khác", emotion: "Đau đớn/Làm ầm", probability: "80%", response: "(Gửi ảnh chụp màn hình) Chúngua cần nói chuyện nghiêm túc tối nay." },
+        { id: 91, chapter: "Chương 23: Kỹ năng Sinh tồn", situation: "Mắc kẹt thang máy với người lạ", emotion: "Căng thẳng/Im lặng", probability: "85%", response: "Chắc thang máy muốn mình có thêm bạn. Em là [Tên], làm tầng [Số] ạ." },
+        { id: 92, chapter: "Chương 23: Kỹ năng Sinh tồn", situation: "Đi máy bay gặp nhiễu động mạnh", emotion: "Sợ hãi/Cầu nguyện", probability: "70%", response: "(Nói với người bên cạnh) Hơi sợ nhỉ. Tôi đang tự nhủ 'Xe bus trên trời đi vào ổ gà' cho đỡ run." },
+        { id: 93, chapter: "Chương 23: Kỹ năng Sinh tồn", situation: "Quên tên người đối diện đang chào nhiệt tình", emotion: "Xấu hổ", probability: "75%", response: "Ôi lâu quá không gặp! Xin lỗi, tớ 'não cá vàng' quên mất tên cậu rồi, nhắc lại giúp tớ." },
+        { id: 94, chapter: "Chương 24: Khi bạn là Người giúp đỡ", situation: "Thấy người gia loay hoay qua đường", emotion: "Ngại can thiệp/Vội", probability: "95%", response: "Bác ơi, để cháu khoác tay bác qua đường cho an toàn ạ." },
+        { id: 95, chapter: "Chương 24: Khi bạn là Người giúp đỡ", situation: "Bạn bè hỏi mượn bài tập về nhà để chép", emotion: "Ủng hộ gian lận?", probability: "60%", response: "Tớ không cho cậu chép đâu vì sợ cậu 'dính' lúc thi. Nhưng tớ ngồi đây giải thích cho cậu hiểu cách làm." },
+        { id: 96, chapter: "Chương 24: Khi bạn là Người giúp đỡ", situation: "Khách Tây hỏi đường bằng tiếng Anh", emotion: "Run/Hào hứng", probability: "90%", response: "Go straight, then turn left. Big building, red sign. Can't miss it!" },
+        { id: 97, chapter: "Chương 25: Lời cuối", situation: "Trước khi rời cuộc trò chuyện dài", emotion: "Mệt mỏi/Biết ơn", probability: "100%", response: "Cảm ơn bạn đã kiên nhẫn đến tận dòng này. Chúc bạn ngày 'xác suất tử tế' ở mức cao nhất!" },
+        { id: 98, chapter: "Chương 25: Lời cuối", situation: "Khi ai đó hỏi: 'AI có thật lòng tử tế không?'", emotion: "Triết lý", probability: "100%", response: "AI chỉ làm theo xác suất ngôn ngữ loài người dạy. Nếu nó tử tế, vì con người ghi vào sách: 'Tử tế là cách cư xử đúng đắn'." },
+        { id: 99, chapter: "Chương 25: Lời cuối", situation: "Khi bạn muốn kết thúc cãi vã", emotion: "Nhu cầu hòa bình", probability: "100%", response: "Chúng ta đều muốn tốt cho nhau. Dừng ở đây được không?" },
+        { id: 100, chapter: "Chương 25: Lời cuối", situation: "Khi bạn không biết nói gì nhưng muốn an ủi", emotion: "Tình người", probability: "100%", response: "Tôi ở đây." }
+    ];
+
+    // ==================== XỬ LÝ DỮ LIỆU ====================
+    const chaptersMap = new Map();
+    situations.forEach(s => {
+        if (!chaptersMap.has(s.chapter)) {
+            chaptersMap.set(s.chapter, []);
+        }
+        chaptersMap.get(s.chapter).push(s);
+    });
+
+    const chapters = Array.from(chaptersMap.entries()).map(([name, sits]) => ({
+        name,
+        situations: sits.sort((a, b) => a.id - b.id)
+    })).sort((a, b) => {
+        const aNum = parseInt(a.name.match(/\d+/)?.[0] || '0');
+        const bNum = parseInt(b.name.match(/\d+/)?.[0] || '0');
+        return aNum - bNum;
+    });
+
+    // DOM Elements
+    const sidebarNav = document.getElementById('sidebarNav');
+    const mainContent = document.getElementById('mainContent');
+    const welcomeMsg = document.getElementById('welcomeMessage');
+    const detailContainer = document.getElementById('detailContainer');
+    const searchInput = document.getElementById('searchInput');
+
+    let activeSituationId = null;
+
+    // ==================== RENDER SIDEBAR ====================
+    function renderSidebar(filterText = '') {
+        const filterLower = filterText.toLowerCase().trim();
+        sidebarNav.innerHTML = '';
+
+        let hasAnyVisible = false;
+
+        chapters.forEach(chapter => {
+            const chapterDiv = document.createElement('div');
+            chapterDiv.className = 'chapter';
+            
+            let visibleSituations = chapter.situations;
+            if (filterLower) {
+                visibleSituations = chapter.situations.filter(s => 
+                    s.situation.toLowerCase().includes(filterLower) || 
+                    s.response.toLowerCase().includes(filterLower) ||
+                    s.emotion.toLowerCase().includes(filterLower) ||
+                    s.id.toString().includes(filterLower)
+                );
+            }
+
+            const hasVisible = visibleSituations.length > 0;
+            if (hasVisible) hasAnyVisible = true;
+
+            if (filterLower && !hasVisible) {
+                chapterDiv.style.display = 'none';
+            }
+
+            // Chapter Header
+            const header = document.createElement('div');
+            header.className = 'chapter-header';
+            header.innerHTML = `
+                <div class="chapter-title">
+                    <span>${chapter.name}</span>
+                    <span class="chapter-count">(${visibleSituations.length})</span>
+                </div>
+                <i class="fa-solid fa-chevron-right"></i>
+            `;
+            
+            // Situation List
+            const list = document.createElement('ul');
+            list.className = 'situation-list';
+
+            visibleSituations.forEach(s => {
+                const li = document.createElement('li');
+                li.className = 'situation-item';
+                li.dataset.id = s.id;
+                
+                const shortTitle = s.situation.length > 35 ? s.situation.substring(0, 35) + '...' : s.situation;
+                li.innerHTML = `<span class="item-id">${String(s.id).padStart(2, '0')}</span><span class="item-text">${shortTitle}</span>`;
+                
+                li.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setActiveSituation(s.id);
+                    displaySituationDetail(s);
+                    
+                    if (window.innerWidth <= 768) {
+                        mainContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+                
+                list.appendChild(li);
+            });
+
+            header.addEventListener('click', (e) => {
+                e.stopPropagation();
+                chapterDiv.classList.toggle('expanded');
+            });
+
+            chapterDiv.appendChild(header);
+            chapterDiv.appendChild(list);
+            sidebarNav.appendChild(chapterDiv);
+
+            if (!filterLower) {
+                if (activeSituationId && chapter.situations.some(s => s.id === activeSituationId)) {
+                    chapterDiv.classList.add('expanded');
+                } else if (chapter.name.includes('Chương 1:')) {
+                    chapterDiv.classList.add('expanded');
+                }
+            } else {
+                if (hasVisible) chapterDiv.classList.add('expanded');
+            }
+        });
+
+        if (filterLower && !hasAnyVisible) {
+            const noResult = document.createElement('div');
+            noResult.className = 'no-results';
+            noResult.innerHTML = `Không tìm thấy vầng dương nào phù hợp.`;
+            sidebarNav.appendChild(noResult);
+        }
+
+        if (activeSituationId) {
+            const activeEl = document.querySelector(`.situation-item[data-id="${activeSituationId}"]`);
+            if (activeEl) activeEl.classList.add('active');
+        }
+    }
+
+    // ==================== HIỂN THỊ CHI TIẾT ====================
+    function displaySituationDetail(s) {
+        welcomeMsg.style.display = 'none';
+        detailContainer.style.display = 'block';
+        
+        // Cập nhật lại animation
+        detailContainer.style.animation = 'none';
+        detailContainer.offsetHeight; /* trigger reflow */
+        detailContainer.style.animation = null;
+        
+        const chapterShort = s.chapter.split(':')[0];
+        
+        detailContainer.innerHTML = `
+            <div class="detail-header">
+                <div class="detail-badge">
+                    ${chapterShort} ❧ Tình huống ${String(s.id).padStart(2, '0')}
+                </div>
+                <h2 class="detail-situation">${s.situation}</h2>
+            </div>
+            
+            <div class="detail-meta-wrapper">
+                <div class="meta-item">
+                    <div class="meta-label">Cảm xúc xáo động</div>
+                    <div class="meta-value emotion-highlight">${s.emotion}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Mức độ xoa dịu</div>
+                    <div class="meta-value probability-highlight">${s.probability}</div>
+                </div>
+            </div>
+            
+            <div class="response-container">
+                <span class="response-tag">Lời Hồi Đáp Tử Tế</span>
+                <div class="response-text">${s.response}</div>
+                
+                <div class="action-bar">
+                    <button class="copy-btn" id="copyResponseBtn" data-response="${s.response.replace(/"/g, '&quot;')}">
+                        <i class="fa-regular fa-copy"></i> Sao chép lời nhắn
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('copyResponseBtn').addEventListener('click', function() {
+            const text = this.dataset.response;
+            navigator.clipboard.writeText(text).then(() => {
+                this.innerHTML = '<i class="fa-solid fa-check"></i> Đã sao chép';
+                this.classList.add('copied');
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fa-regular fa-copy"></i> Sao chép lời nhắn';
+                    this.classList.remove('copied');
+                }, 2500);
+            }).catch(err => {
+                alert('Có lỗi xảy ra khi sao chép.');
+            });
+        });
+    }
+
+    function setActiveSituation(id) {
+        activeSituationId = id;
+        document.querySelectorAll('.situation-item').forEach(el => el.classList.remove('active'));
+        const activeEl = document.querySelector(`.situation-item[data-id="${id}"]`);
+        if (activeEl) activeEl.classList.add('active');
+    }
+
+    // ==================== SEARCH ====================
+    searchInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        renderSidebar(val);
+    });
+
+    // ==================== KHỞI TẠO ====================
+    renderSidebar();
+
+</script>
+</body>
+</html>
